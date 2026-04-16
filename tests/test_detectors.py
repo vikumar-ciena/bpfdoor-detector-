@@ -180,10 +180,11 @@ class TestEnvironWipeDetector(unittest.TestCase):
         detector.run()
         self.assertEqual(len(detector.findings), 1)
 
-    def test_kernel_thread_skipped(self):
+    @patch("os.listdir", return_value=["1"])
+    def test_kernel_thread_skipped(self, mock_listdir):
         """Kernel threads (empty cmdline + empty environ) must not be flagged."""
         detector = self.DetectorClass()
-        detector._check_pid = lambda pid: None
+        detector._check_pid = lambda pid: None  # override — no findings added
         findings = detector.run()
         self.assertEqual(len(findings), 0)
 
