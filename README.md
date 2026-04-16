@@ -95,3 +95,31 @@ bpfdoor-detector/
 ## License
 
 MIT
+
+
+## Docker
+
+Quick test (runs inside a disposable container; this inspects the container's /proc):
+
+```bash
+cd /path/to/bpfdoor-detector
+docker run --rm -v "$(pwd)":/opt/bpfdoor -w /opt/bpfdoor python:3.11-slim \
+	bash -lc "pip install -q -e . && python -m bpfdoor_detector --format json"
+```
+
+Run the scanner against the host (Linux) — container will share the host PID namespace
+so the tool can read the host `/proc`. This must be run on a Linux host and may be
+dangerous because the container gains visibility into host processes; use with caution.
+
+```bash
+cd /path/to/bpfdoor-detector
+docker run --rm -v "$(pwd)":/opt/bpfdoor -w /opt/bpfdoor \
+	--pid=host --cap-add=SYS_PTRACE python:3.11-slim \
+	bash -lc "pip install -q -e . && python -m bpfdoor_detector --format json"
+```
+
+Notes:
+- The quick test inspects only the container environment (useful for validating the tool).
+- The `--pid=host` run inspects the host `/proc` (requires Linux and appropriate permissions).
+- Running the host-inspection command is equivalent to running the scanner on the host as root;
+	the container will be able to see host processes and sockets.
